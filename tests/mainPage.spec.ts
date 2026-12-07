@@ -10,6 +10,8 @@ interface Elements {
   };
 }
 
+
+
 const elements: Elements[] = [
   {
     locator: (page: Page): Locator => page.getByRole('link', { name: 'Playwright logo Playwright' }),
@@ -93,6 +95,8 @@ const elements: Elements[] = [
   }
 ];
 
+const Lightmode = ['light', 'dark'];
+
 test.describe('Тести головної сторінки', () => {
   test.beforeEach(async ({page}) => {
     await page.goto('https://playwright.dev/');
@@ -148,11 +152,16 @@ test('Перевірка перемикання лайт мода', async ({ pag
 //await expect(page.getByRole('heading', { name: 'Playwright enables reliable' })).toContainText('Playwright enables reliable web automation for testing, scripting, and AI agents.');
 //});
 
-//test('Перевірка button Get started', async ({ page }) => {
-//await expect.soft(page.getByRole('link', { name: 'Get started' })).toBeVisible();
-//await expect.soft(page.getByRole('link', { name: 'Get started' })).toContainText('Get started');
-//await expect.soft(page.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/docs/intro');
-//});
+
+
+Lightmode.forEach((value) => {
+test(`Перевірка стилів активного ${value} мода`, async ({page}) => {
+  await page.evaluate((value) => {
+    document.querySelector('html')?.setAttribute('data-theme', value);
+  }, value);
+  await expect(page).toHaveScreenshot(`pagewith${value}Mode.png`); 
+});
+});
 
 })
 
