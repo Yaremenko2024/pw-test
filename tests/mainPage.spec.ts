@@ -71,10 +71,25 @@ const elements: Elements[] = [
   {
     locator: (page: Page): Locator => page.getByLabel('Switch between dark and light' ),
     name: 'Lightmode icon'
-  },
+  },                
   {
     locator: (page: Page): Locator => page.getByLabel('Search (Control+k)' ),
       name: 'Search input'
+  },     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  {
+    locator: (page: Page): Locator => 
+      page.getByRole('heading', { name: 'Playwright enables reliable' }),
+      name: 'Title',
+      text: 'Playwright enables reliable web automation for testing, scripting, and AI agents.'
+  },
+  {
+    locator: (page: Page): Locator => page.getByRole('link', { name: 'Get started' }),
+    name: 'Get started button',
+    text: 'Get started',
+    attribute: {
+      type: 'href',
+      value: '/docs/intro'
+    }
   }
 ];
 
@@ -128,21 +143,16 @@ test('Перевірка перемикання лайт мода', async ({ pag
 
 });
 
-test('Перевірка заголовка сторінки', async ({ page }) => {
+//test('Перевірка заголовка сторінки', async ({ page }) => {
+//await expect(page.getByRole('heading', { name: 'Playwright enables reliable' })).toBeVisible();
+//await expect(page.getByRole('heading', { name: 'Playwright enables reliable' })).toContainText('Playwright enables reliable web automation for testing, scripting, and AI agents.');
+//});
 
-await expect(page.getByRole('heading', { name: 'Playwright enables reliable' })).toBeVisible();
-await expect(page.getByRole('heading', { name: 'Playwright enables reliable' })).toContainText('Playwright enables reliable web automation for testing, scripting, and AI agents.');
-
-});
-
-test('Перевірка button Get started', async ({ page }) => {
-
-//await page.goto('https://playwright.dev/');
-await expect.soft(page.getByRole('link', { name: 'Get started' })).toBeVisible();
-await expect.soft(page.getByRole('link', { name: 'Get started' })).toContainText('Get started');
-await expect.soft(page.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/docs/intro');
-
-});
+//test('Перевірка button Get started', async ({ page }) => {
+//await expect.soft(page.getByRole('link', { name: 'Get started' })).toBeVisible();
+//await expect.soft(page.getByRole('link', { name: 'Get started' })).toContainText('Get started');
+//await expect.soft(page.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/docs/intro');
+//});
 
 })
 
