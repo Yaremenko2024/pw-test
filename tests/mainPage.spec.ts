@@ -1,4 +1,82 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page, Locator } from '@playwright/test';
+
+interface Elements {
+  locator: (page: Page) => Locator;
+  name: string;
+  text?: string;
+  attribute?: {
+    type: string;
+    value: string;
+  };
+}
+
+const elements: Elements[] = [
+  {
+    locator: (page: Page): Locator => page.getByRole('link', { name: 'Playwright logo Playwright' }),
+    name: 'Playwright logo link',
+    text: 'Playwright',
+    attribute: {
+      type: 'href',
+      value: '/'
+    }
+  },
+  {
+    locator: (page: Page): Locator => page.getByRole('link', { name: 'Docs' }),
+    name: 'Docs link',
+    text: 'Docs',
+    attribute: {
+      type: 'href',
+      value: '/docs/intro'
+    }
+  },
+  {
+    locator: (page: Page): Locator => page.getByRole('link', { name: 'API' }),
+    name: 'API link',
+    text: 'API',
+    attribute: {
+      type: 'href',
+      value: '/docs/api/class-playwright'
+    }
+  },
+  {
+    locator: (page: Page): Locator => page.getByRole('button', { name: 'Node.js' }),
+    name: 'Node.js button',
+    text: 'Node.js'
+  },
+  {
+    locator: (page: Page): Locator => page.getByRole('link', { name: 'CLI', exact: true }),
+    name: 'CLI link',
+    text: 'CLI',
+    attribute: {
+      type: 'href',
+      value: '/agent-cli/introduction'
+    }
+  },
+  {
+    locator: (page: Page): Locator => page.getByLabel('GitHub repository'),
+    name: 'GitHub icon',
+    attribute: {
+      type: 'href',
+      value: 'https://github.com/microsoft/playwright'
+    }
+  },
+  {
+    locator: (page: Page): Locator => page.getByLabel('Discord server' ),
+    name: 'Discord icon',
+    attribute: {
+      type: 'href',
+      value: 'https://aka.ms/playwright/discord'
+    }
+  },
+  {
+    locator: (page: Page): Locator => page.getByLabel('Switch between dark and light' ),
+    name: 'Lightmode icon'
+  },
+  {
+    locator: (page: Page): Locator => page.getByLabel('Search (Control+k)' ),
+      name: 'Search input'
+  }
+];
 
 test.describe('Тести головної сторінки', () => {
   test.beforeEach(async ({page}) => {
@@ -7,40 +85,43 @@ test.describe('Тести головної сторінки', () => {
   });
 
 test('Перевірка відображення елементів навігації хедера', async ({ page }) => {
-  //await page.goto('https://playwright.dev/');
-  await expect(page.getByRole('link', { name: 'Playwright logo Playwright' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Docs' })).toBeVisible();  
-  await expect(page.getByRole('link', { name: 'API' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Node.js' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'CLI', exact: true })).toBeVisible();
-  await expect(page.getByLabel('GitHub repository')).toBeVisible();
-  await expect(page.getByLabel('Discord server' )).toBeVisible();
-  await expect(page.getByLabel('Switch between dark and light' )).toBeVisible();
-  await expect(page.getByLabel('Search (Control+k)' )).toBeVisible();
+  
+  elements.forEach(({ locator, name }) => {
+    test.step(`Перевірка відображення елемента ${name}`, async () => {
+      await expect.soft(locator(page)).toBeVisible(); 
+    });
+  });
+
 });
 
 test('Перевірка назви елементів навігації хедера', async ({ page }) => {
-  //await page.goto('https://playwright.dev/');
-  await expect(page.getByRole('link', { name: 'Playwright logo Playwright' })).toContainText('Playwright');
-  await expect(page.getByRole('link', { name: 'Docs' })).toContainText('Docs');
-  await expect(page.getByRole('link', { name: 'API' })).toContainText('API');
-  await expect(page.getByRole('button', { name: 'Node.js' })).toContainText('Node.js');
-  await expect(page.getByRole('link', { name: 'CLI', exact: true })).toContainText('CLI');
+  elements.forEach(({locator, name, text})=> {
+    if (text) {
+    test.step(`Перевірка назви елемента ${name}`, async() =>{
+      await expect(locator(page)).toContainText(text);
+    });
+    }
+  });  
 });
 
+// 1:08:28
 test('Перевірка атрибутів href елементів навігації хедера', async ({ page }) => {
-  //await page.goto('https://playwright.dev/');
-  await expect(page.getByRole('link', { name: 'Playwright logo Playwright' })).toHaveAttribute('href', '/');
-  await expect(page.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs/intro');
-  await expect(page.getByRole('link', { name: 'API' })).toHaveAttribute('href', '/docs/api/class-playwright');
-  //await expect(page.getByRole('button', { name: 'Node.js' })).toHaveAttribute('Node.js');
-  await expect(page.getByRole('link', { name: 'CLI', exact: true })).toHaveAttribute('href', '/agent-cli/introduction');
-  await expect(page.getByLabel('GitHub repository')).toHaveAttribute('href', 'https://github.com/microsoft/playwright');
-  await expect(page.getByLabel('Discord server' )).toHaveAttribute('href', 'https://aka.ms/playwright/discord');
+  elements.forEach(({locator, name, attribute})=> {
+    if (attribute) {
+      test.step(`Перевірка атрибутів href елемента ${name}`, async() =>{
+        await expect(locator(page)).toHaveAttribute(attribute?.type, attribute?.value);      //toContainText(text);
+      });
+    }
+  }); 
+  //await expect(page.getByRole('link', { name: 'Playwright logo Playwright' })).toHaveAttribute('href', '/');
+  //await expect(page.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs/intro');
+  //await expect(page.getByRole('link', { name: 'API' })).toHaveAttribute('href', '/docs/api/class-playwright');
+  //await expect(page.getByRole('link', { name: 'CLI', exact: true })).toHaveAttribute('href', '/agent-cli/introduction');
+  //await expect(page.getByLabel('GitHub repository')).toHaveAttribute('href', 'https://github.com/microsoft/playwright');
+  //await expect(page.getByLabel('Discord server' )).toHaveAttribute('href', 'https://aka.ms/playwright/discord');
 });
 
 test('Перевірка перемикання лайт мода', async ({ page }) => {
-  //await page.goto('https://playwright.dev/');
   // Switch between dark and light
   await page.getByLabel('Switch between dark and light').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -48,8 +129,7 @@ test('Перевірка перемикання лайт мода', async ({ pag
 });
 
 test('Перевірка заголовка сторінки', async ({ page }) => {
-//await page.goto('https://playwright.dev/');
-//await page.goto('https://playwright.dev/');
+
 await expect(page.getByRole('heading', { name: 'Playwright enables reliable' })).toBeVisible();
 await expect(page.getByRole('heading', { name: 'Playwright enables reliable' })).toContainText('Playwright enables reliable web automation for testing, scripting, and AI agents.');
 
